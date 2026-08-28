@@ -111,6 +111,12 @@ namespace NzbDrone.Core.MediaFiles
 
         public bool ShouldDeleteFolder(DirectoryInfo directoryInfo, Series series)
         {
+            if (!_configService.EnableMediaInfo)
+            {
+                _logger.Debug("Media info is disabled, skipping post-import folder cleanup check");
+                return false;
+            }
+
             try
             {
                 var videoFiles = _diskScanService.GetVideoFiles(directoryInfo.FullName);

@@ -1,4 +1,5 @@
 using NLog;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -8,12 +9,15 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
     public class NotSampleSpecification : IImportDecisionEngineSpecification
     {
         private readonly IDetectSample _detectSample;
+        private readonly IConfigService _configService;
         private readonly Logger _logger;
 
         public NotSampleSpecification(IDetectSample detectSample,
+                                      IConfigService configService,
                                       Logger logger)
         {
             _detectSample = detectSample;
+            _configService = configService;
             _logger = logger;
         }
 
@@ -22,6 +26,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             if (localEpisode.ExistingFile)
             {
                 _logger.Debug("Existing file, skipping sample check");
+                return ImportSpecDecision.Accept();
+            }
+
+            if (!_configService.EnableMediaInfo)
+            {
+                _logger.Debug("Media info is disabled, skipping sample check");
                 return ImportSpecDecision.Accept();
             }
 
