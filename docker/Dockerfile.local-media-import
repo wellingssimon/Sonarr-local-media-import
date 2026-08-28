@@ -1,0 +1,7 @@
+ARG BASE_IMAGE=lscr.io/linuxserver/sonarr:develop
+FROM ${BASE_IMAGE}
+
+COPY _output/net10.0/linux-musl-x64/publish/ /app/sonarr/bin/
+COPY _output/UI/ /app/sonarr/bin/UI/
+
+RUN chmod 755 /app/sonarr/bin/ffprobe
